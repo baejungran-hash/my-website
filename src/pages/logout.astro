@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="로그아웃" noindex>
+  <section class="auth"><p class="notready">로그아웃하는 중이에요…</p></section>
+</Base>
+<script>
+  import { signOut } from '../lib/auth.js';
+  signOut();
+</script>

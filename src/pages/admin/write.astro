@@ -1,0 +1,285 @@
+---
+// 게시글 쓰기 · 수정 (운영진 · 관리자)
+//  /admin/write?board=event           새 글
+//  /admin/write?board=event&idx=123   기존 글 수정 (아임웹에서 옮긴 글도 가능)
+import Base from '../../layouts/Base.astro';
+import { BOARDS } from '../../data/boards.js';
+const boards = Object.entries(BOARDS).map(([k, v]) => [k, v.name]);
+---
+<Base title="글쓰기" noindex>
+  <section class="container write">
+    <p><a href="/admin#posts" class="back">← 게시글 관리</a></p>
+    <h1 id="heading">새 글 쓰기</h1>
+    <p class="msg err" id="denied" hidden>운영진만 글을 쓸 수 있어요.</p>
+
+    <form class="form" id="post" hidden>
+      <div class="row3">
+        <div>
+          <label class="req" for="board">게시판</label>
+          <select id="board" name="board" required>
+            {boards.map(([k, n]) => <option value={k}>{n}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="published_at">작성일</label>
+          <input id="published_at" name="published_at" type="date" />
+        </div>
+        <div>
+          <label for="author">작성자</label>
+          <input id="author" name="author" type="text" placeholder="비워 두면 표시 안 함" />
+        </div>
+      </div>
+      <div class="row-cat">
+        <div>
+          <label for="category">카테고리</label>
+          <input id="category" name="category" type="text" list="cats" placeholder="예: 청도소식" />
+          <datalist id="cats"></datalist>
+        </div>
+        <div>
+          <label for="category_color">색</label>
+          <input id="category_color" name="category_color" type="color" value="#46c46a" />
+        </div>
+      </div>
+      <div>
+        <label class="req" for="title">제목</label>
+        <input id="title" name="title" type="text" required />
+      </div>
+      <div>
+        <span class="label">대표 이미지 (목록 썸네일)</span>
+        <div class="thumb-row">
+          <img id="thumb-preview" alt="" hidden />
+          <input type="file" id="thumb" accept="image/*" />
+          <button class="btn light sm" type="button" id="thumb-clear" hidden>이미지 빼기</button>
+        </div>
+        <p class="hint">카드형 게시판에서 목록에 보이는 이미지예요. 비워 두면 기존 이미지를 그대로 써요.</p>
+      </div>
+      <div>
+        <span class="label req">내용</span>
+        <div id="editor"></div>
+        <textarea id="html" rows="24" hidden spellcheck="false"></textarea>
+        <p class="hint"><button class="linkish" type="button" id="mode">HTML로 직접 고치기</button></p>
+        <p class="msg ok" id="table-note" hidden>이 글에는 표가 있어서 HTML 편집 화면으로 열었어요. 글자만 고치고 &lt;table&gt; 같은 태그는 그대로 두세요.</p>
+        <p class="hint">본문 이미지는 툴바의 그림 버튼으로 올려요. 사진은 자동으로 줄여서 올라가요.</p>
+      </div>
+      <p class="msg" id="msg" hidden></p>
+      <div class="actions">
+        <button class="btn" type="submit">저장하기</button>
+        <a class="btn light" href="/admin#posts">취소</a>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<script>
+  import Quill from 'quill';
+  import 'quill/dist/quill.snow.css';
+  import { supabase, requireLogin, getMyProfile, koError, url } from '../../lib/auth.js';
+
+  const $ = (id) => document.getElementById(id);
+  const form = $('post');
+  const msg = $('msg');
+  const show = (ok, t) => { msg.className = 'msg ' + (ok ? 'ok' : 'err'); msg.textContent = t; msg.hidden = false; };
+  const params = new URLSearchParams(location.search);
+  const editIdx = params.get('idx');
+  let thumbUrl = null;      // 저장할 썸네일 주소 (null 이면 기존 유지)
+  let thumbCleared = false;
+
+  // 사진을 최대 1600px 로 줄여서 webp 로 (용량 절약)
+  async function shrink(file, max = 1600) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return new Promise((res) => c.toBlob((b) => res(b || file), 'image/webp', 0.85));
+  }
+
+  async function upload(file) {
+    const blob = await shrink(file);
+    const ext = blob.type === 'image/webp' ? 'webp' : (file.name.split('.').pop() || 'bin');
+    const d = new Date();
+    const path = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from('post-images').upload(path, blob, { contentType: blob.type || file.type, cacheControl: '31536000' });
+    if (error) throw error;
+    return supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl;
+  }
+
+  const quill = new Quill('#editor', {
+    theme: 'snow',
+    placeholder: '내용을 적어 주세요',
+    modules: {
+      toolbar: {
+        container: [
+          [{ header: [2, 3, false] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          [{ color: [] }, { background: [] }],
+          [{ align: [] }],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          ['link', 'image', 'video'],
+          ['clean'],
+        ],
+        handlers: {
+          image() {
+            const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple: true });
+            input.onchange = async () => {
+              for (const f of input.files) {
+                try {
+                  show(true, '이미지를 올리는 중…');
+                  const src = await upload(f);
+                  const at = quill.getSelection(true)?.index ?? quill.getLength();
+                  quill.insertEmbed(at, 'image', src, 'user');
+                  quill.setSelection(at + 1);
+                  msg.hidden = true;
+                } catch (e) { show(false, '이미지를 올리지 못했어요: ' + koError(e)); }
+              }
+            };
+            input.click();
+          },
+        },
+      },
+    },
+  });
+
+  $('thumb').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      show(true, '대표 이미지를 올리는 중…');
+      thumbUrl = await upload(f);
+      thumbCleared = false;
+      Object.assign($('thumb-preview'), { src: thumbUrl, hidden: false });
+      $('thumb-clear').hidden = false;
+      msg.hidden = true;
+    } catch (err) { show(false, '이미지를 올리지 못했어요: ' + koError(err)); }
+  });
+  $('thumb-clear').addEventListener('click', () => {
+    thumbUrl = null; thumbCleared = true;
+    $('thumb-preview').hidden = true; $('thumb-clear').hidden = true; $('thumb').value = '';
+  });
+
+  // 에디터 / HTML 편집 전환 (표가 있는 글은 에디터가 표를 지우므로 HTML 편집)
+  let mode = 'editor';
+  function setMode(m, html) {
+    if (m === mode && html === undefined) return;
+    const cur = html ?? (mode === 'html' ? $('html').value : quill.root.innerHTML);
+    mode = m;
+    if (m === 'html') $('html').value = cur;
+    else quill.clipboard.dangerouslyPasteHTML(cur);
+    $('html').hidden = m !== 'html';
+    document.querySelector('.ql-toolbar').hidden = m === 'html';
+    $('editor').hidden = m === 'html';
+    $('mode').textContent = m === 'html' ? '에디터로 돌아가기' : 'HTML로 직접 고치기';
+  }
+  $('mode').addEventListener('click', () => {
+    if (mode === 'html' && /<table/i.test($('html').value) && !confirm('에디터로 바꾸면 표가 지워져요. 바꿀까요?')) return;
+    setMode(mode === 'html' ? 'editor' : 'html');
+  });
+  const content = () => (mode === 'html' ? $('html').value : quill.root.innerHTML);
+
+  const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+  // 기존 아임웹 글: 빌드된 페이지에서 본문을 가져와요
+  async function loadLegacy(board, idx, index) {
+    const html = await fetch(url(`/${board}/post/${idx}`)).then((r) => (r.ok ? r.text() : Promise.reject(new Error('원래 글을 찾지 못했어요.'))));
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const body = doc.querySelector('.post-body');
+    // 최적화된 이미지는 가장 큰 크기 하나로
+    body.querySelectorAll('img').forEach((img) => {
+      const best = (img.getAttribute('srcset') || '').split(',').map((s) => s.trim().split(' ')[0]).filter(Boolean).pop();
+      img.setAttribute('src', best || img.getAttribute('src'));
+      img.removeAttribute('srcset'); img.removeAttribute('sizes');
+    });
+    const meta = index.find((p) => p.board === board && p.idx === idx) || {};
+    return { board, title: meta.title || doc.querySelector('.post-head h1')?.textContent.trim(), category: meta.category, category_color: meta.color, published_at: meta.date, content_html: body.innerHTML, legacy: true };
+  }
+
+  (async () => {
+    if (!(await requireLogin())) return;
+    const me = await getMyProfile();
+    if (me.role === 'member') { $('denied').hidden = false; return; }
+
+    const index = await fetch(url('/posts-index.json')).then((r) => r.json()).catch(() => []);
+    // 카테고리 추천 목록 (게시판별)
+    const fillCats = () => {
+      const seen = new Map();
+      index.filter((p) => p.board === form.board.value && p.category).forEach((p) => seen.set(p.category, p.color));
+      $('cats').innerHTML = [...seen.keys()].map((c) => `<option value="${c.replace(/"/g, '&quot;')}">`).join('');
+      return seen;
+    };
+    let cats = fillCats();
+    form.board.addEventListener('change', () => (cats = fillCats()));
+    form.category.addEventListener('change', () => { const c = cats.get(form.category.value); if (c) form.category_color.value = c; });
+
+    if (params.get('board')) form.board.value = params.get('board');
+    form.published_at.value = today();
+
+    let existing = null;
+    if (editIdx) {
+      $('heading').textContent = '글 수정';
+      const { data } = await supabase.from('posts').select('*').eq('idx', editIdx).maybeSingle();
+      existing = data && !data.is_deleted ? data : await loadLegacy(params.get('board'), editIdx, index);
+      form.board.value = existing.board;
+      form.board.disabled = true; // 주소가 바뀌지 않게 게시판은 고정
+      form.title.value = existing.title || '';
+      form.category.value = existing.category || '';
+      if (/^#[0-9a-f]{6}$/i.test(existing.category_color || '')) form.category_color.value = existing.category_color;
+      form.author.value = existing.author || '';
+      form.published_at.value = (existing.published_at || today()).slice(0, 10);
+      if (/<table/i.test(existing.content_html || '')) { setMode('html', existing.content_html); $('table-note').hidden = false; }
+      else quill.clipboard.dangerouslyPasteHTML(existing.content_html || '');
+      if (existing.thumbnail_url) { Object.assign($('thumb-preview'), { src: existing.thumbnail_url, hidden: false }); $('thumb-clear').hidden = false; }
+      cats = fillCats();
+    }
+    form.hidden = false;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = form.title.value.trim();
+      if (!title) return show(false, '제목을 적어 주세요.');
+      if (mode === 'editor' ? quill.getLength() <= 1 && !quill.root.querySelector('img,iframe') : !$('html').value.trim()) return show(false, '내용을 적어 주세요.');
+      const row = {
+        board: form.board.value,
+        title,
+        category: form.category.value.trim() || null,
+        category_color: form.category.value.trim() ? form.category_color.value : null,
+        author: form.author.value.trim() || null,
+        content_html: content(),
+        published_at: new Date(`${form.published_at.value || today()}T09:00:00+09:00`).toISOString(),
+        is_deleted: false,
+      };
+      if (thumbUrl) row.thumbnail_url = thumbUrl;
+      else if (thumbCleared) row.thumbnail_url = null;
+
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      let res;
+      if (existing?.id) res = await supabase.from('posts').update(row).eq('id', existing.id).select().single();
+      else if (editIdx) res = await supabase.from('posts').insert({ ...row, idx: Number(editIdx), legacy: true }).select().single();
+      else res = await supabase.from('posts').insert(row).select().single();
+      btn.disabled = false;
+      if (res.error) return show(false, koError(res.error));
+      show(true, '저장했어요. 1~2분 뒤 사이트에 반영돼요. 잠시 뒤 게시글 관리로 돌아가요.');
+      setTimeout(() => location.assign(url('/admin#posts')), 1800);
+    });
+  })().catch((e) => show(false, koError(e)));
+</script>
+
+<style>
+  .write { max-width: 900px; padding-top: 32px; padding-bottom: 96px; }
+  .write h1 { font-size: 26px; font-weight: 600; margin: 8px 0 24px; }
+  .back { font-size: 14px; color: var(--muted); }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .row-cat { display: grid; grid-template-columns: 1fr 80px; gap: 12px; }
+  .row-cat input[type=color] { width: 100%; height: 46px; padding: 2px; border: 1px solid #ccc; border-radius: 6px; }
+  .thumb-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #thumb-preview { width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+  #editor { min-height: 420px; font-size: 16px; }
+  :global(.ql-toolbar.ql-snow) { border-radius: 6px 6px 0 0; font-family: inherit; }
+  :global(.ql-container.ql-snow) { border-radius: 0 0 6px 6px; font-family: inherit; }
+  :global(.ql-editor img) { max-width: 100%; height: auto; }
+  .actions { display: flex; gap: 8px; }
+  #html { width: 100%; font: 13px/1.5 ui-monospace, Consolas, monospace; padding: 12px; border: 1px solid #ccc; border-radius: 6px; }
+  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-decoration: underline; cursor: pointer; }
+  [hidden] { display: none !important; }
+  @media (max-width: 900px) { .row3 { grid-template-columns: 1fr; } }
+</style>

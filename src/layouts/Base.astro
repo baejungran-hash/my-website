@@ -6,7 +6,7 @@ import { SITE, MENU, FOOTER } from '../data/site.js';
 import logo from '../assets/site/logo.png';
 import logoFooter from '../assets/site/logo-footer.png';
 
-const { title, description = SITE.description, image = '/og.png' } = Astro.props;
+const { title, description = SITE.description, image = '/og.png', noindex = false } = Astro.props;
 const pageTitle = title ? `${title} : ${SITE.title}` : SITE.title;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (item) =>
@@ -25,6 +25,7 @@ const isActive = (item) =>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={new URL(image, Astro.site)}>
   <link rel="icon" type="image/png" href="/favicon.png">
+  {noindex && <meta name="robots" content="noindex, nofollow">}
 </head>
 <body>
   <header class="site-header">
@@ -32,6 +33,13 @@ const isActive = (item) =>
       <a class="logo" href="/" aria-label="THE 54KM 홈">
         <Image src={logo} alt="54 Kilometers" width={180} loading="eager" />
       </a>
+      <nav class="member-links" aria-label="회원 메뉴">
+        <a href="/login" data-guest>로그인</a>
+        <a href="/signup" data-guest>회원가입</a>
+        <a href="/admin" data-staff hidden>관리자</a>
+        <a href="/mypage" data-member hidden>마이페이지</a>
+        <a href="/logout" data-member hidden>로그아웃</a>
+      </nav>
       <button class="menu-toggle" aria-expanded="false" aria-controls="gnb" aria-label="메뉴 열기">
         <span></span><span></span><span></span>
       </button>
@@ -83,6 +91,14 @@ const isActive = (item) =>
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
     });
+
+    // 로그인 상태에 따라 회원 메뉴 바꾸기 (Supabase 세션이 브라우저에 있는지만 빠르게 확인)
+    const loggedIn = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
+    const role = loggedIn ? localStorage.getItem('the54km-role') : null;
+    const isStaff = role === 'staff' || role === 'admin';
+    document.querySelectorAll('[data-guest]').forEach((a) => (a.hidden = loggedIn));
+    document.querySelectorAll('[data-member]').forEach((a) => (a.hidden = !loggedIn));
+    document.querySelectorAll('[data-staff], .staff-only').forEach((a) => (a.hidden = !isStaff));
   </script>
 </body>
 </html>

@@ -20,11 +20,11 @@ export async function getStaticPaths() {
 }
 
 const { post, config, newer, older, index, perPage } = Astro.props;
-const { Content } = await render(post);
+const Content = post.source === 'db' ? null : (await render(post)).Content;
 const d = post.data;
 const pageNo = Math.floor(index / perPage) + 1;
 const listHref = `/${d.board}${pageNo > 1 ? '/' + pageNo : ''}`;
-const ogImage = d.thumbnail?.src;
+const ogImage = typeof d.thumbnail === 'string' ? d.thumbnail : d.thumbnail?.src;
 ---
 <Base title={d.title} image={ogImage}>
   <article class="post">
@@ -40,14 +40,17 @@ const ogImage = d.thumbnail?.src;
     </header>
 
     <div class="post-body">
-      <Content />
+      {Content ? <Content /> : <Fragment set:html={post.html} />}
     </div>
 
     <nav class="post-nav">
       {newer && <a href={postUrl(newer)}><span>다음글</span><strong>{newer.data.title}</strong></a>}
       {older && <a href={postUrl(older)}><span>이전글</span><strong>{older.data.title}</strong></a>}
     </nav>
-    <p class="to-list"><a class="btn-line" href={listHref}>목록</a></p>
+    <p class="to-list">
+      <a class="btn-line staff-only" hidden href={`/admin/write?board=${d.board}&idx=${Astro.params.idx}`}>수정</a>
+      <a class="btn-line" href={listHref}>목록</a>
+    </p>
   </article>
   <div style="height: 96px"></div>
 </Base>

@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import { REGIONS, INTERESTS, GENDERS, ROLES } from '../data/supabase.js';
+---
+<Base title="마이페이지" noindex>
+  <section class="auth">
+    <h1>마이페이지</h1>
+    <p class="lead" id="who">불러오는 중…</p>
+
+    <form class="form" id="me" hidden>
+      <div>
+        <span class="label">이메일</span>
+        <p id="email" style="padding:4px 0"></p>
+      </div>
+      <div class="row2">
+        <div><label class="req" for="name">이름</label><input id="name" name="name" type="text" required /></div>
+        <div><label class="req" for="phone">휴대폰 번호</label><input id="phone" name="phone" type="tel" required /></div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="gender">성별</label>
+          <select id="gender" name="gender">{GENDERS.map((g) => <option>{g}</option>)}</select>
+        </div>
+        <div><label for="birthdate">생년월일</label><input id="birthdate" name="birthdate" type="date" /></div>
+      </div>
+      <div>
+        <label for="region">거주 지역</label>
+        <select id="region" name="region">{REGIONS.map((r) => <option>{r}</option>)}</select>
+      </div>
+      <div>
+        <span class="label">관심 분야</span>
+        <div class="chips">{INTERESTS.map((i) => <label><input type="checkbox" name="interests" value={i} /> {i}</label>)}</div>
+      </div>
+      <label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" name="agreed_marketing" /> 행사 · 프로그램 소식 받기 (선택)</label>
+      <p class="msg" id="msg" hidden></p>
+      <button class="btn block" type="submit">저장하기</button>
+    </form>
+
+    <div id="extra" hidden style="margin-top:40px;display:grid;gap:12px">
+      <a class="btn light block" href="/admin" id="to-admin" hidden>관리자 페이지로 가기</a>
+      <a class="btn light block" href="/reset-password">비밀번호 바꾸기</a>
+      <button class="btn danger block" type="button" id="leave">회원 탈퇴</button>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { supabase, requireLogin, getMyProfile, koError, signOut } from '../lib/auth.js';
+  import { ROLES } from '../data/supabase.js';
+
+  const form = document.getElementById('me');
+  const msg = document.getElementById('msg');
+  const show = (ok, t) => { msg.className = 'msg ' + (ok ? 'ok' : 'err'); msg.textContent = t; msg.hidden = false; };
+
+  (async () => {
+    if (!(await requireLogin())) return;
+    const me = await getMyProfile();
+    document.getElementById('who').textContent = `${me.name || '회원'}님 · ${ROLES[me.role]} · ${me.created_at.slice(0, 10)} 가입`;
+    document.getElementById('email').textContent = me.email;
+    for (const k of ['name', 'phone', 'gender', 'birthdate', 'region']) form[k].value = me[k] || '';
+    form.querySelectorAll('[name=interests]').forEach((c) => (c.checked = me.interests?.includes(c.value)));
+    form.agreed_marketing.checked = me.agreed_marketing;
+    document.getElementById('to-admin').hidden = me.role === 'member';
+    form.hidden = false;
+    document.getElementById('extra').hidden = false;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.name.value.trim()) return show(false, '이름을 적어 주세요.');
+      if (!/^01\d-?\d{3,4}-?\d{4}$/.test(form.phone.value.trim())) return show(false, '휴대폰 번호를 확인해 주세요.');
+      const { error } = await supabase.from('profiles').update({
+        name: form.name.value.trim(),
+        phone: form.phone.value.trim(),
+        gender: form.gender.value,
+        birthdate: form.birthdate.value || null,
+        region: form.region.value,
+        interests: [...form.querySelectorAll('[name=interests]:checked')].map((c) => c.value),
+        agreed_marketing: form.agreed_marketing.checked,
+      }).eq('id', me.id);
+      show(!error, error ? koError(error) : '저장했어요.');
+    });
+
+    document.getElementById('leave').addEventListener('click', async () => {
+      if (!confirm('정말 탈퇴할까요? 회원 정보가 모두 지워지고 되돌릴 수 없어요.')) return;
+      const { error } = await supabase.rpc('delete_me');
+      if (error) return show(false, koError(error));
+      alert('탈퇴가 끝났어요. 그동안 고마웠어요.');
+      signOut();
+    });
+  })().catch((e) => show(false, koError(e)));
+</script>

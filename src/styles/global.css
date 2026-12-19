@@ -169,3 +169,60 @@ main { min-height: 50vh; }
 .page-end { height: 96px; }
 .legal { max-width: 900px; }
 .legal-body { font-size: 14px; line-height: 1.8; color: #444; }
+
+/* ---------- 회원 메뉴 (헤더 오른쪽 위) ---------- */
+.member-links { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); display: flex; gap: 14px; font-size: 12px; }
+.member-links a { color: #ddd; }
+.member-links a:hover { color: var(--active); }
+.member-links a[hidden] { display: none; }
+@media (max-width: 900px) {
+  .member-links { right: 60px; gap: 10px; font-size: 11px; }
+}
+
+/* ---------- 회원 폼 공통 ---------- */
+.auth { max-width: 520px; margin: 0 auto; padding: 56px 16px 96px; }
+.auth h1 { font-size: 28px; font-weight: 600; text-align: center; margin-bottom: 8px; }
+.auth .lead { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+.form { display: grid; gap: 18px; }
+.form label, .form .label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.form .req::after { content: ' *'; color: #e5484d; }
+.form input[type=text], .form input[type=email], .form input[type=password], .form input[type=tel],
+.form input[type=date], .form input[type=search], .form select, .form textarea {
+  width: 100%; padding: 12px 14px; border: 1px solid #ccc; border-radius: 6px; font: inherit; font-size: 15px; background: #fff;
+}
+.form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(--active); outline-offset: -1px; border-color: transparent; }
+.form .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips label { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border: 1px solid #ccc; border-radius: 999px; font-weight: 400; cursor: pointer; }
+.chips input { accent-color: #000; }
+.chips label:has(input:checked) { border-color: #000; background: #000; color: #fff; }
+.consent { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; font-size: 14px; }
+.consent label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 0; }
+.consent .all { font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.consent details { font-size: 12px; color: #555; margin-left: 24px; }
+.consent table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.consent th, .consent td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
+.btn { display: inline-block; padding: 13px 20px; border: 2px solid #000; background: #000; color: #fff; font: inherit; font-weight: 700; font-size: 15px; border-radius: 6px; cursor: pointer; text-align: center; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.light { background: #fff; color: #000; }
+.btn.green { background: var(--green); color: #000; }
+.btn.danger { background: #fff; color: #d93636; border-color: #d93636; }
+.btn.sm { padding: 6px 12px; font-size: 13px; border-width: 1px; }
+.btn.block { width: 100%; }
+.msg { padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.6; }
+.msg.err { background: #fdecec; color: #b42318; }
+.msg.ok { background: #e8f8ee; color: #146c2e; }
+.msg[hidden] { display: none; }
+.auth .links { text-align: center; font-size: 14px; color: var(--muted); margin-top: 20px; display: flex; gap: 16px; justify-content: center; }
+.auth .links a { text-decoration: underline; }
+.notready { text-align: center; padding: 48px 16px; color: var(--muted); }
+
+/* 사이트에서 쓴 글 (에디터 서식) */
+.post-body .ql-align-center { text-align: center; }
+.post-body .ql-align-right { text-align: right; }
+.post-body .ql-align-justify { text-align: justify; }
+.post-body .ql-video, .post-body iframe { display: block; width: 100%; max-width: 800px; aspect-ratio: 16 / 9; height: auto; margin: 16px auto; border: 0; }
+.post-body li[data-list="bullet"] { list-style: disc; }
+.post-body li[data-list="ordered"] { list-style: decimal; }
+.post-body .ql-ui { display: none; }

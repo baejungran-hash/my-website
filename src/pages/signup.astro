@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import { SUPABASE_READY, REGIONS, INTERESTS, GENDERS } from '../data/supabase.js';
+const today = new Date().toISOString().slice(0, 10);
+---
+<Base title="회원가입" noindex>
+  <section class="auth">
+    <h1>회원가입</h1>
+    <p class="lead">THE 54KM 회원이 되어 청도 소식을 받아 보세요.</p>
+
+    {!SUPABASE_READY ? <p class="notready">회원가입을 준비하고 있어요.</p> : (
+      <form class="form" id="signup" novalidate>
+        <div>
+          <label class="req" for="email">이메일</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <p class="hint">로그인 아이디로 쓰여요. 가입하면 인증 메일이 가요.</p>
+        </div>
+        <div class="row2">
+          <div>
+            <label class="req" for="password">비밀번호</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+          </div>
+          <div>
+            <label class="req" for="password2">비밀번호 확인</label>
+            <input id="password2" name="password2" type="password" autocomplete="new-password" required />
+          </div>
+        </div>
+        <p class="hint" style="margin-top:-10px">8자 이상, 영문과 숫자를 섞어 주세요.</p>
+        <div class="row2">
+          <div>
+            <label class="req" for="name">이름</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div>
+            <label class="req" for="phone">휴대폰 번호</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="010-1234-5678" required />
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <span class="label req">성별</span>
+            <div class="chips">
+              {GENDERS.map((g) => <label><input type="radio" name="gender" value={g} required /> {g}</label>)}
+            </div>
+          </div>
+          <div>
+            <label class="req" for="birthdate">생년월일</label>
+            <input id="birthdate" name="birthdate" type="date" min="1900-01-01" max={today} required />
+          </div>
+        </div>
+        <div>
+          <label class="req" for="region">거주 지역</label>
+          <select id="region" name="region" required>
+            <option value="">선택해 주세요</option>
+            {REGIONS.map((r) => <option>{r}</option>)}
+          </select>
+        </div>
+        <div>
+          <span class="label">관심 분야 <small style="font-weight:400;color:#757575">(여러 개 선택 가능)</small></span>
+          <div class="chips">
+            {INTERESTS.map((i) => <label><input type="checkbox" name="interests" value={i} /> {i}</label>)}
+          </div>
+        </div>
+
+        <div class="consent">
+          <label class="all"><input type="checkbox" id="agree-all" /> 아래 내용에 모두 동의해요</label>
+          <label><input type="checkbox" name="agree_terms" required /> [필수] <a href="/terms" target="_blank">이용약관</a>에 동의해요</label>
+          <label><input type="checkbox" name="agree_privacy" required /> [필수] 개인정보 수집 · 이용에 동의해요</label>
+          <details>
+            <summary>수집 항목 보기</summary>
+            <table>
+              <tr><th>수집 항목</th><td>이메일, 비밀번호, 이름, 휴대폰 번호, 성별, 생년월일, 거주 지역, 관심 분야(선택)</td></tr>
+              <tr><th>이용 목적</th><td>회원 식별과 관리, 행사 · 프로그램 안내, 문의 응대, 지역 생활인구 통계(개인을 알아볼 수 없는 형태)</td></tr>
+              <tr><th>보유 기간</th><td>회원 탈퇴 시까지 (관계 법령에 따라 보관이 필요한 경우 그 기간까지)</td></tr>
+            </table>
+            <p style="margin-top:6px">동의를 거부할 수 있지만, 거부하면 회원가입을 할 수 없어요. 자세한 내용은 <a href="/privacy" target="_blank">개인정보처리방침</a>을 확인해 주세요.</p>
+          </details>
+          <label><input type="checkbox" name="agree_age" required /> [필수] 만 14세 이상이에요</label>
+          <label><input type="checkbox" name="agree_marketing" /> [선택] 행사 · 프로그램 소식을 이메일 · 문자로 받을래요</label>
+        </div>
+
+        <p class="msg err" id="err" role="alert" hidden></p>
+        <button class="btn block" type="submit">가입하기</button>
+      </form>
+    )}
+    <div class="msg ok" id="done" hidden>
+      <strong>인증 메일을 보냈어요.</strong><br />
+      <span id="done-email"></span> 메일함에서 인증 링크를 누르면 가입이 끝나요. 메일이 안 보이면 스팸함도 확인해 주세요.
+    </div>
+    <p class="links"><span>이미 회원이신가요?</span><a href="/login">로그인</a></p>
+  </section>
+</Base>
+
+<script>
+  import { supabase, koError, url } from '../lib/auth.js';
+
+  const form = document.getElementById('signup');
+  const err = document.getElementById('err');
+  const all = document.getElementById('agree-all');
+  const boxes = form ? [...form.querySelectorAll('.consent input[name^=agree_]')] : [];
+
+  all?.addEventListener('change', () => boxes.forEach((b) => (b.checked = all.checked)));
+  boxes.forEach((b) => b.addEventListener('change', () => (all.checked = boxes.every((x) => x.checked))));
+
+  // 휴대폰 번호 자동 하이픈
+  form?.phone.addEventListener('input', (e) => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+    e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+  });
+
+  const fail = (m, el) => {
+    err.textContent = m;
+    err.hidden = false;
+    el?.focus();
+    err.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const f = form.elements;
+    const v = (n) => f[n].value.trim();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return fail('이메일 주소를 확인해 주세요.', f.email);
+    if (f.password.value.length < 8 || !/[A-Za-z]/.test(f.password.value) || !/\d/.test(f.password.value))
+      return fail('비밀번호는 영문과 숫자를 섞어 8자 이상으로 정해 주세요.', f.password);
+    if (f.password.value !== f.password2.value) return fail('비밀번호 확인이 맞지 않아요.', f.password2);
+    if (!v('name')) return fail('이름을 적어 주세요.', f.name);
+    if (!/^01\d-\d{3,4}-\d{4}$/.test(v('phone'))) return fail('휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)', f.phone);
+    const gender = form.querySelector('[name=gender]:checked')?.value;
+    if (!gender) return fail('성별을 골라 주세요.');
+    if (!v('birthdate')) return fail('생년월일을 적어 주세요.', f.birthdate);
+    if (!v('region')) return fail('거주 지역을 골라 주세요.', f.region);
+    if (!f.agree_terms.checked || !f.agree_privacy.checked || !f.agree_age.checked)
+      return fail('필수 항목에 동의해 주세요.');
+
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    btn.textContent = '가입하는 중…';
+    const { data, error } = await supabase.auth.signUp({
+      email: v('email'),
+      password: f.password.value,
+      options: {
+        emailRedirectTo: location.origin + url('/login') + '?verified=1',
+        data: {
+          name: v('name'),
+          phone: v('phone'),
+          gender,
+          birthdate: v('birthdate'),
+          region: v('region'),
+          interests: [...form.querySelectorAll('[name=interests]:checked')].map((c) => c.value),
+          agreed_privacy: true,
+          agreed_marketing: f.agree_marketing.checked,
+        },
+      },
+    });
+    btn.disabled = false;
+    btn.textContent = '가입하기';
+    if (error) return fail(koError(error));
+    // 이미 가입된 이메일이면 Supabase 는 빈 identities 를 돌려줘요
+    if (data.user && data.user.identities?.length === 0) return fail('이미 가입된 이메일이에요. 로그인하거나 비밀번호 찾기를 이용해 주세요.', f.email);
+
+    form.hidden = true;
+    document.getElementById('done-email').textContent = v('email');
+    document.getElementById('done').hidden = false;
+    if (data.session) location.href = url('/mypage'); // 이메일 인증을 끈 경우 바로 로그인
+  });
+</script>
