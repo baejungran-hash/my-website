@@ -1,5 +1,7 @@
 ---
 // The 54 Km Shop
+// 상품 주소(products.js의 storeUrl) 또는 SITE.naverStore가 있으면 네이버 스토어로 연결하고,
+// 둘 다 없으면 '판매 준비 중' 팝업을 띄워요.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import BoardTitle from '../components/BoardTitle.astro';
@@ -8,30 +10,49 @@ import { SITE } from '../data/site.js';
 
 const won = (n) => n.toLocaleString('ko-KR') + '원';
 const linkOf = (p) => p.storeUrl || SITE.naverStore;
+const anyReady = PRODUCTS.some(linkOf);
 ---
 <Base title="The 54 Km Shop">
   <BoardTitle config={{ name: 'The 54 Km Shop', title: 'shop' }} />
   <section class="container">
     <div class="products">
-      {PRODUCTS.map((p) => (
-        <a class="product" href={linkOf(p) || SITE.kakaoChat} target="_blank" rel="noopener">
-          <div class="pimg"><Image src={p.image} alt={p.name} widths={[400, 750]} sizes="(max-width: 900px) 50vw, 380px" /></div>
-          <p class="pname">{p.name}</p>
-          <p class="price">{won(p.price)} {p.badge && <span class="badge">{p.badge}</span>}</p>
-        </a>
-      ))}
+      {PRODUCTS.map((p) => {
+        const inner = (
+          <>
+            <div class="pimg"><Image src={p.image} alt={p.name} widths={[400, 750]} sizes="(max-width: 900px) 50vw, 380px" /></div>
+            <p class="pname">{p.name}</p>
+            <p class="price">{won(p.price)} {p.badge && <span class="badge">{p.badge}</span>}</p>
+          </>
+        );
+        return linkOf(p)
+          ? <a class="product" href={linkOf(p)} target="_blank" rel="noopener">{inner}</a>
+          : <button type="button" class="product" data-soon>{inner}</button>;
+      })}
     </div>
-    <p class="notice">
-      {SITE.naverStore
-        ? '상품을 누르면 네이버 스마트스토어에서 구매할 수 있어요.'
-        : '온라인 판매 준비 중이에요. 구매 문의는 카카오 채널로 남겨 주세요.'}
-    </p>
+    {anyReady && <p class="notice">상품을 누르면 네이버 스마트스토어에서 구매할 수 있어요.</p>}
   </section>
   <div class="page-end"></div>
+
+  <dialog class="soon" aria-labelledby="soon-title">
+    <h2 id="soon-title">판매 준비 중이에요</h2>
+    <p>온라인 판매를 준비하고 있어요.<br />구매 문의는 카카오 채널로 남겨 주세요.</p>
+    <div class="actions">
+      <a class="kakao" href={SITE.kakaoChat} target="_blank" rel="noopener">카카오 채널 문의</a>
+      <button type="button" class="close">닫기</button>
+    </div>
+  </dialog>
 </Base>
+
+<script>
+  const dlg = document.querySelector('dialog.soon');
+  document.querySelectorAll('[data-soon]').forEach((b) => b.addEventListener('click', () => dlg.showModal()));
+  dlg.querySelector('.close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>
 
 <style>
   .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 20px; }
+  .product { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
   .pimg { overflow: hidden; }
   .pimg :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .3s; }
   .product:hover .pimg :global(img) { transform: scale(1.03); }
@@ -39,5 +60,13 @@ const linkOf = (p) => p.storeUrl || SITE.naverStore;
   .price { font-weight: 700; margin-top: 4px; }
   .badge { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; color: #fff; background: #ff4f4f; border-radius: 2px; vertical-align: 2px; }
   .notice { text-align: center; color: #757575; font-size: 14px; margin-top: 48px; }
+  .soon { border: 2px solid #000; box-shadow: 6px 6px 0 #000; padding: 32px 28px 24px; width: min(360px, 90vw); text-align: center; }
+  .soon::backdrop { background: rgba(0, 0, 0, .5); }
+  .soon h2 { font-size: 20px; margin-bottom: 12px; }
+  .soon p { font-size: 14px; line-height: 1.7; color: #444; }
+  .soon .actions { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+  .soon .actions > * { padding: 10px 16px; font: inherit; font-size: 14px; font-weight: 700; border: 2px solid #000; cursor: pointer; }
+  .soon .kakao { background: #fee500; color: #191919; }
+  .soon .close { background: #fff; }
   @media (max-width: 900px) { .products { grid-template-columns: 1fr 1fr; gap: 24px 10px; } }
 </style>
