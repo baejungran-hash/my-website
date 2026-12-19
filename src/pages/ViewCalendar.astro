@@ -1,0 +1,124 @@
+---
+// 15km → 행사 달력. 일정은 src/data/calendar.json 에서 관리해요.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import titleM from '../assets/titles/calendar-m.png';
+import events from '../data/calendar.json';
+
+const COLORS = { 프로그램: '#FF9F00', 행사: '#33CC00' };
+---
+<Base title="행사 달력">
+  <Image class="m-only cal-title" src={titleM} alt="Cheongdo Calendar" width={598} loading="eager" />
+  <section class="container cal" data-events={JSON.stringify(events)} data-colors={JSON.stringify(COLORS)}>
+    <div class="cal-head">
+      <h1 class="cal-month"></h1>
+      <div class="cal-nav">
+        <button type="button" data-step="-1" aria-label="이전 달">‹</button>
+        <button type="button" data-step="1" aria-label="다음 달">›</button>
+        <button type="button" data-today>오늘</button>
+      </div>
+      <ul class="legend">
+        {Object.entries(COLORS).map(([k, c]) => <li><i style={`background:${c}`}></i>{k}</li>)}
+      </ul>
+    </div>
+    <div class="grid" role="grid">
+      {['일', '월', '화', '수', '목', '금', '토'].map((d) => <div class="dow">{d}</div>)}
+    </div>
+    <ul class="agenda" aria-label="이번 달 일정"></ul>
+  </section>
+  <div class="page-end"></div>
+</Base>
+
+<script>
+  const root = document.querySelector('.cal');
+  const events = JSON.parse(root.dataset.events);
+  const colors = JSON.parse(root.dataset.colors);
+  const grid = root.querySelector('.grid');
+  const title = root.querySelector('.cal-month');
+  const agenda = root.querySelector('.agenda');
+  const pad = (n) => String(n).padStart(2, '0');
+  const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = new Date();
+  let view = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  // 일정이 걸친 날짜마다 표시 (end는 아임웹처럼 '다음 날 0시' 기준)
+  const onDay = (k) => events.filter((e) => {
+    const s = e.start.slice(0, 10);
+    const end = e.end.slice(0, 10);
+    return k === s || (k > s && k < end);
+  });
+
+  function draw() {
+    grid.querySelectorAll('.day').forEach((n) => n.remove());
+    title.textContent = `${view.getFullYear()}년 ${view.getMonth() + 1}월`;
+    const first = new Date(view);
+    first.setDate(1 - first.getDay());
+    const monthItems = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(first);
+      d.setDate(first.getDate() + i);
+      if (i >= 35 && d.getMonth() !== view.getMonth()) break;
+      const k = key(d);
+      const cell = document.createElement('div');
+      cell.className = 'day';
+      if (d.getMonth() !== view.getMonth()) cell.classList.add('other');
+      if (d.getDay() === 0) cell.classList.add('sun');
+      if (k === key(today)) cell.classList.add('today');
+      cell.innerHTML = `<span class="num">${d.getDate()}</span>`;
+      for (const e of onDay(k)) {
+        const tag = document.createElement('span');
+        tag.className = 'ev';
+        tag.style.background = colors[e.category] || '#000';
+        tag.textContent = e.title;
+        tag.title = e.title;
+        cell.append(tag);
+        if (d.getMonth() === view.getMonth() && k === e.start.slice(0, 10)) monthItems.push(e);
+      }
+      grid.append(cell);
+    }
+    agenda.innerHTML = monthItems.length
+      ? monthItems.map((e) => `<li><i style="background:${colors[e.category] || '#000'}"></i><time>${e.start.slice(5, 10).replace('-', '.')}${e.start.length > 10 ? ' ' + e.start.slice(11, 16) : ''}</time> ${e.title.replace(/</g, '&lt;')}</li>`).join('')
+      : '<li class="empty">이번 달 등록된 일정이 없어요.</li>';
+  }
+
+  root.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+    view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.step), 1);
+    draw();
+  }));
+  root.querySelector('[data-today]').addEventListener('click', () => {
+    view = new Date(today.getFullYear(), today.getMonth(), 1);
+    draw();
+  });
+  draw();
+</script>
+
+<style>
+  :global(.cal-title) { width: 70%; margin: 32px auto 8px; }
+  .cal { padding-top: 32px; }
+  .cal-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .cal-month { font-size: 22px; font-weight: 500; min-width: 140px; }
+  .cal-nav { display: flex; gap: 4px; }
+  .cal-nav button { border: 1px solid #ddd; background: #fff; padding: 4px 12px; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .cal-nav button:hover { border-color: #333; }
+  .legend { list-style: none; display: flex; gap: 14px; margin-left: auto; font-size: 13px; }
+  .legend i, .agenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #ddd; border-left: 1px solid #eee; }
+  .grid :global(.dow) { font-size: 12px; padding: 8px; color: #555; border-right: 1px solid #eee; border-bottom: 1px solid #ddd; }
+  .grid :global(.dow:first-child) { color: #e44; }
+  .grid :global(.day) { min-height: 110px; padding: 6px; border-right: 1px solid #eee; border-bottom: 1px solid #eee; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+  .grid :global(.num) { font-size: 13px; }
+  .grid :global(.sun .num) { color: #e44; }
+  .grid :global(.other) { background: #fafafa; }
+  .grid :global(.other .num) { color: #bbb; }
+  .grid :global(.today .num) { background: #000; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; }
+  .grid :global(.ev) { font-size: 11px; color: #fff; padding: 2px 6px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agenda { list-style: none; margin-top: 32px; border-top: 1px solid #333; }
+  .agenda :global(li) { padding: 12px 4px; border-bottom: 1px solid #eee; font-size: 14px; }
+  .agenda :global(time) { color: #757575; margin-right: 8px; }
+  .agenda :global(.empty) { color: #999; }
+  @media (max-width: 900px) {
+    .grid :global(.day) { min-height: 64px; padding: 4px; }
+    .grid :global(.ev) { font-size: 0; height: 6px; padding: 0; }
+    .legend { margin-left: 0; }
+  }
+</style>

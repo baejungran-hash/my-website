@@ -1,0 +1,53 @@
+---
+// 0km → 청도를 소개해요
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import cardsPc from '../assets/pages/about/cards-pc.png';
+import titleM from '../assets/titles/about-m.png';
+import location from '../assets/pages/about/location.jpg';
+import population from '../assets/pages/about/population.jpg';
+import specialty from '../assets/pages/about/specialty.jpg';
+import tourism from '../assets/pages/about/tourism.jpg';
+
+const cards = [
+  { img: location, title: '위치', text: '청도는 경북 최남단에 위치하고\n인근 대도시와 가까워요\n(대구, 부산, 경주, 울산에서 1시간 내외)' },
+  { img: population, title: '인구', text: '약 4만명, 체류인구: 약 30만명,\n전국 7위, 경상북도 내 1위\n귀농/귀촌하는 사람들이 많이 찾는 지역이예요\n(1년에 1,300명)' },
+  { img: specialty, title: '특산물', text: '(봄) 딸기, 미나리\n(여름) 복숭아, 자두\n(가을) 청도 반시가 유명해요' },
+  { img: tourism, title: '주요 관광지', text: '운문사, 청도읍성, 낙대폭포, 유등연지,\n와인터널, 청도레일바이크 등' },
+];
+---
+<Base title="청도를 소개해요">
+  <!-- PC: 아임웹과 같은 한 장짜리 카드 이미지 -->
+  <section class="pc-only container">
+    <h1 class="page-title">청도를 소개합니다</h1>
+    <div class="full-img">
+      <Image src={cardsPc} alt="청도 소개: 위치, 인구, 특산물, 주요 관광지" widths={[1200, 1920]} sizes="(max-width: 1200px) 100vw, 1200px" loading="eager" />
+    </div>
+  </section>
+
+  <!-- 모바일: 카드를 하나씩 -->
+  <section class="m-only container">
+    <Image class="about-title" src={titleM} alt="Cheongdo" width={446} loading="eager" />
+    <div class="about-cards">
+      {cards.map((c) => (
+        <article>
+          <Image src={c.img} alt="" width={540} />
+          <div class="txt">
+            <h2>{c.title}</h2>
+            <p>{c.text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <div class="page-end"></div>
+</Base>
+
+<style>
+  .m-only :global(.about-title) { width: 60%; margin: 40px auto 32px; }
+  .about-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .about-cards :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .about-cards .txt { background: #ffb8fb; padding: 12px 8px 16px; text-align: center; min-height: 150px; }
+  .about-cards h2 { font-size: 15px; margin-bottom: 6px; }
+  .about-cards p { font-size: 12px; line-height: 1.6; white-space: pre-line; }
+</style>

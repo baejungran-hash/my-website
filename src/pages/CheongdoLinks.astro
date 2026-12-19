@@ -1,0 +1,37 @@
+---
+// 30km → 청도 링크 모음
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BoardTitle from '../components/BoardTitle.astro';
+import { LINKS } from '../data/links.js';
+
+const images = Object.values(import.meta.glob('../assets/pages/links/*.png', { eager: true, import: 'default' }));
+---
+<Base title="청도 링크 모음">
+  <BoardTitle config={{ name: 'Cheongdo links', title: 'links' }} />
+  <div class="container">
+    <p class="note">아래의 각 이미지를 클릭시 사이트로 바로 연결됩니다. (새창 팝업)</p>
+    <div class="links">
+      {LINKS.map((l, i) => (
+        <a href={l.url} target="_blank" rel="noopener" title={l.name}>
+          <Image src={images[i]} alt={l.name} widths={[400, 800]} sizes="(max-width: 900px) 50vw, 400px" loading={i < 3 ? "eager" : "lazy"} />
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="page-end"></div>
+</Base>
+
+<style>
+  .note { text-align: center; font-size: 13px; margin: 0 0 32px; }
+  .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+  .links a { display: block; padding: 20px 0; border-bottom: 1px dashed #999; }
+  .links a:nth-last-child(-n + 3) { border-bottom: 0; }
+  .links :global(img) { width: 100%; aspect-ratio: 25 / 13; object-fit: cover; transition: opacity .2s; }
+  .links a:hover :global(img) { opacity: .85; }
+  @media (max-width: 900px) {
+    .links { grid-template-columns: 1fr 1fr; gap: 0 8px; }
+    .links a { padding: 10px 0; }
+    .links a:nth-last-child(-n + 3) { border-bottom: 1px dashed #999; }
+  }
+</style>

@@ -156,3 +156,16 @@ main { min-height: 50vh; }
   .list .date, .list .catcol { display: none; }
   .kakao-chat { right: 16px; bottom: 16px; }
 }
+
+/* ---------- 고정 페이지 공통 ---------- */
+.pc-only { display: block; }
+.m-only { display: none; }
+@media (max-width: 900px) {
+  .pc-only { display: none !important; }
+  .m-only { display: block; }
+}
+.page-title { text-align: center; font-size: clamp(28px, 4vw, 40px); font-weight: 500; padding: 64px 16px 48px; }
+.full-img img { width: 100%; height: auto; }
+.page-end { height: 96px; }
+.legal { max-width: 900px; }
+.legal-body { font-size: 14px; line-height: 1.8; color: #444; }

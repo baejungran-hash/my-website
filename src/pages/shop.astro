@@ -1,0 +1,43 @@
+---
+// The 54 Km Shop
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BoardTitle from '../components/BoardTitle.astro';
+import { PRODUCTS } from '../data/products.js';
+import { SITE } from '../data/site.js';
+
+const won = (n) => n.toLocaleString('ko-KR') + '원';
+const linkOf = (p) => p.storeUrl || SITE.naverStore;
+---
+<Base title="The 54 Km Shop">
+  <BoardTitle config={{ name: 'The 54 Km Shop', title: 'shop' }} />
+  <section class="container">
+    <div class="products">
+      {PRODUCTS.map((p) => (
+        <a class="product" href={linkOf(p) || SITE.kakaoChat} target="_blank" rel="noopener">
+          <div class="pimg"><Image src={p.image} alt={p.name} widths={[400, 750]} sizes="(max-width: 900px) 50vw, 380px" /></div>
+          <p class="pname">{p.name}</p>
+          <p class="price">{won(p.price)} {p.badge && <span class="badge">{p.badge}</span>}</p>
+        </a>
+      ))}
+    </div>
+    <p class="notice">
+      {SITE.naverStore
+        ? '상품을 누르면 네이버 스마트스토어에서 구매할 수 있어요.'
+        : '온라인 판매 준비 중이에요. 구매 문의는 카카오 채널로 남겨 주세요.'}
+    </p>
+  </section>
+  <div class="page-end"></div>
+</Base>
+
+<style>
+  .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 20px; }
+  .pimg { overflow: hidden; }
+  .pimg :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .3s; }
+  .product:hover .pimg :global(img) { transform: scale(1.03); }
+  .pname { margin-top: 14px; font-size: 15px; }
+  .price { font-weight: 700; margin-top: 4px; }
+  .badge { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; color: #fff; background: #ff4f4f; border-radius: 2px; vertical-align: 2px; }
+  .notice { text-align: center; color: #757575; font-size: 14px; margin-top: 48px; }
+  @media (max-width: 900px) { .products { grid-template-columns: 1fr 1fr; gap: 24px 10px; } }
+</style>

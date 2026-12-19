@@ -1,0 +1,29 @@
+---
+// 0km → 54킬로미터 소개 (아임웹과 같이 이미지로 구성, PC/모바일 이미지가 다름)
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import pc1 from '../assets/pages/54km/pc-1.jpg';
+import pc2 from '../assets/pages/54km/pc-2.png';
+import pc3 from '../assets/pages/54km/pc-3.jpg';
+import pc4 from '../assets/pages/54km/pc-4.jpg';
+import m1 from '../assets/pages/54km/m-1.jpg';
+import m2 from '../assets/pages/54km/m-2.jpg';
+
+const alt = '54 kilometers: 내가 걷는 길이 지도가 되는 곳. 경상도의 지역번호 054에서 이름이 시작됐어요. 0km 청도가 처음이에요, 15km 참여하고 싶어요, 30km 알아보고 싶어요, 54km 살아보고 싶어요.';
+---
+<Base title="54킬로미터 소개">
+  <div class="km54 pc-only">
+    {[pc1, pc2, pc3, pc4].map((img, i) => (
+      <Image src={img} alt={i === 0 ? alt : ''} widths={[1280, 1920]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+    ))}
+  </div>
+  <div class="km54 m-only">
+    {[m1, m2].map((img, i) => (
+      <Image src={img} alt={i === 0 ? alt : ''} widths={[750, 1100]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+    ))}
+  </div>
+</Base>
+
+<style>
+  .km54 :global(img) { width: 100%; height: auto; }
+</style>

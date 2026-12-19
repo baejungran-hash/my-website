@@ -5,7 +5,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "backup": "node scripts/migrate-imweb.mjs"
+    "backup": "node scripts/migrate-imweb.mjs",
+    "check": "node scripts/check-links.mjs"
   },
   "repository": {
     "type": "git",

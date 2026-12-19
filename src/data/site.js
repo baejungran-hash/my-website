@@ -6,6 +6,8 @@ export const SITE = {
   kakaoChat: 'https://pf.kakao.com/_aLrBX/chat',
   // 네이버 스마트스토어 주소가 정해지면 넣어 주세요.
   naverStore: '',
+  // 행사 등록 신청 폼 주소 (Google Forms, Tally 등). 비워 두면 카카오 채널 문의로 안내해요.
+  eventForm: '',
 };
 
 export const MENU = [
@@ -29,7 +31,7 @@ export const MENU = [
   },
   {
     label: '30km→알아볼래요',
-    href: '/wannaknowmore',
+    href: '/CheongdoNews',
     children: [
       { label: '청도 살이 뉴스', href: '/CheongdoNews' },
       { label: '청도 살이 꿀팁', href: '/tips' },
@@ -40,7 +42,7 @@ export const MENU = [
   },
   {
     label: '54km→살아볼래요',
-    href: '/iwannalivecd',
+    href: '/work',
     children: [
       { label: '청도 일해보기', href: '/work' },
       { label: '청도 살아보기', href: '/Stay' },

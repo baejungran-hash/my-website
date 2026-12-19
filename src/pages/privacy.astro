@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import html from '../content/legal/privacy.html?raw';
+---
+<Base title="개인정보처리방침">
+  <article class="container legal">
+    <h1 class="page-title">개인정보처리방침</h1>
+    <div class="legal-body" set:html={html} />
+  </article>
+  <div class="page-end"></div>
+</Base>

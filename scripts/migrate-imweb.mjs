@@ -325,6 +325,28 @@ if (!only.length || only.includes('pages')) {
   }
 }
 
+// 행사 달력 일정 -> src/data/calendar.json
+if (!only.length || only.includes('calendar')) {
+  try {
+    const CAL_BOARD = 'b20260416b80b733fe4121';
+    const CATEGORIES = { '93c4d80522493': '프로그램', O2T5y427Sp: '행사' };
+    const res = await fetch(ORIGIN + '/ajax/calendar_data.cm', {
+      method: 'POST',
+      headers: { 'User-Agent': UA, 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ board_code: CAL_BOARD, start: '2020-01-01', end: '2035-01-01' }),
+    });
+    const events = (await res.json()).map((e) => {
+      const code = Object.keys(CATEGORIES).find((c) => e.className.includes(c));
+      return { title: e.title.trim(), start: e.start, end: e.end, category: CATEGORIES[code] || '' };
+    }).sort((a, b) => a.start.localeCompare(b.start));
+    await writeFile(path.resolve('src/data/calendar.json'), JSON.stringify(events, null, 2) + '\n');
+    console.log(`[calendar] ✓ 일정 ${events.length}개`);
+    manifest.calendar = events.length;
+  } catch (e) {
+    failures.push({ type: 'calendar', error: e.message });
+  }
+}
+
 await mkdir(OUT, { recursive: true });
 await writeFile(path.join(OUT, only.length ? `manifest-${only.join('-')}.json` : 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`\n완료. 실패 ${failures.length}건`);

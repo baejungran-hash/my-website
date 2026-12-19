@@ -1,0 +1,47 @@
+---
+// 30km → 청도 오픈채팅방
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BoardTitle from '../components/BoardTitle.astro';
+import hand from '../assets/pages/chats/hand.png';
+
+const OPEN_CHAT = 'https://open.kakao.com/o/gixbAydg';
+const PASSWORD = 'cd24';
+---
+<Base title="청도 오픈채팅방">
+  <a href={OPEN_CHAT} target="_blank" rel="noopener" aria-label="청도 카카오 오픈채팅방 열기">
+    <BoardTitle config={{ name: 'Cheongdo Chats', title: 'chats', titleMobile: 'chats-m' }} />
+  </a>
+  <section class="container chat">
+    <div class="left">
+      <h1>청도 카카오<br />오픈채팅 입장!</h1>
+      <div class="hands">
+        <Image src={hand} alt="" width={102} />
+        <Image src={hand} alt="" width={102} />
+      </div>
+    </div>
+    <div class="right">
+      <p>청도에서 활동하는 사람들이 모인 카카오톡 오픈채팅방입니다.</p>
+      <p>창업가, 청년 농부, 중간지원조직 등 지역에서 다양한 방식으로 살아가는 사람들이 함께하고 있어요. 지원 사업 정보부터 행사 소식, 지역 특산물 판매 등 청도의 다양한 정보를 나누고 연결되는 공간입니다.</p>
+      <p>혼자서는 알기 어려웠던 정보들을 함께 공유하고, 자연스럽게 사람과 연결되는 공간. 청도를 더 알고 싶다면, 편하게 들어와 함께 이야기를 나눠보세요!</p>
+      <p class="pw">채팅방 비밀번호: <strong>{PASSWORD}</strong></p>
+      <a class="enter" href={OPEN_CHAT} target="_blank" rel="noopener">오픈채팅방 들어가기 →</a>
+    </div>
+  </section>
+  <div class="page-end"></div>
+</Base>
+
+<style>
+  .chat { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; padding-top: 24px; }
+  .chat h1 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 500; line-height: 1.35; }
+  .hands { display: flex; gap: 12px; margin-top: 24px; }
+  .hands :global(img) { width: 56px; }
+  .right p { font-size: 15px; line-height: 1.8; margin-bottom: 14px; }
+  .pw strong { font-weight: 700; }
+  .enter { display: inline-block; margin-top: 8px; padding: 12px 22px; background: #fee500; color: #191919; font-weight: 700; border-radius: 999px; }
+  @media (max-width: 900px) {
+    .chat { grid-template-columns: 1fr; gap: 24px; text-align: center; }
+    .hands { justify-content: center; }
+    .right { text-align: left; }
+  }
+</style>

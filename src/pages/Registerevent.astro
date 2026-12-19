@@ -1,0 +1,33 @@
+---
+// 15km → 행사 등록 신청
+// 아임웹에서는 방문자가 게시판에 글을 쓰는 방식이었어요.
+// 정적 사이트에서는 외부 신청 폼(SITE.eventForm)으로 받고, 운영자가 확인 후 행사 게시판에 올려요.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+
+const formUrl = SITE.eventForm;
+---
+<Base title="행사 등록 신청">
+  <section class="container reg">
+    <h1 class="page-title">행사 등록 신청</h1>
+    <div class="box">
+      <p>청도에서 열리는 행사, 교육, 모임을 THE 54KM에 소개하고 싶으신가요?</p>
+      <p>아래 신청서에 행사 이름, 일시, 장소, 내용, 포스터 이미지를 보내 주시면<br />확인 후 <a href="/event">문화 / 행사</a>와 <a href="/ViewCalendar">행사 달력</a>에 올려 드려요.</p>
+      {formUrl ? (
+        <a class="go" href={formUrl} target="_blank" rel="noopener">행사 등록 신청서 작성하기 →</a>
+      ) : (
+        <a class="go kakao" href={SITE.kakaoChat} target="_blank" rel="noopener">카카오 채널로 행사 등록 문의하기 →</a>
+      )}
+    </div>
+  </section>
+  <div class="page-end"></div>
+</Base>
+
+<style>
+  .box { max-width: 720px; margin: 0 auto; padding: 48px 24px; border: 2px solid #000; box-shadow: 6px 6px 0 #000; text-align: center; }
+  .box p { font-size: 16px; line-height: 1.8; margin-bottom: 12px; }
+  .box p a { text-decoration: underline; }
+  .go { display: inline-block; margin-top: 20px; padding: 14px 28px; background: #12ff6b; color: #000; font-weight: 700; border: 2px solid #000; }
+  .go.kakao { background: #fee500; }
+  .go:hover { transform: translate(2px, 2px); }
+</style>
