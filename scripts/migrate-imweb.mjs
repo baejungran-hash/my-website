@@ -2,9 +2,9 @@
 // 실행: node scripts/migrate-imweb.mjs
 //
 // 결과물 (backup/ 폴더)
-//   backup/boards/<게시판>/<글번호>/index.md      제목·날짜·썸네일 + 본문(Markdown)
-//   backup/boards/<게시판>/<글번호>/original.html 아임웹 원본 본문 HTML (이미지 경로는 로컬로 교체)
-//   backup/boards/<게시판>/<글번호>/*.jpg|png ... 본문·썸네일 이미지
+//   src/content/posts/<게시판>/<글번호>/index.md      제목·날짜·썸네일 + 본문(Markdown)
+//   src/content/posts/<게시판>/<글번호>/original.html 아임웹 원본 본문 HTML (이미지 경로는 로컬로 교체)
+//   src/content/posts/<게시판>/<글번호>/*.jpg|png ... 본문·썸네일 이미지
 //   backup/pages/<페이지>/page.html               고정 페이지 본문 (스크립트 제거, 이미지 로컬화)
 //   backup/manifest.json                          게시판별 글 수, 실패 목록
 
@@ -16,6 +16,7 @@ import path from 'node:path';
 
 const ORIGIN = 'https://welcome-cd.imweb.me';
 const OUT = path.resolve('backup');
+const POSTS = path.resolve('src/content/posts'); // 게시글은 사이트 콘텐츠 폴더에 바로 저장
 const UA = 'Mozilla/5.0 (site backup)';
 
 const BOARDS = {
@@ -161,17 +162,22 @@ async function listBoard(board) {
 }
 
 async function backupPost(board, idx, listThumb) {
-  const dir = path.join(OUT, 'boards', String(board), idx);
+  const dir = path.join(POSTS, String(board), idx);
   await mkdir(dir, { recursive: true });
   const url = `${ORIGIN}/${board}/?bmode=view&idx=${idx}&t=board`;
   const $ = cheerio.load(await fetchRetry(url));
   const view = $('.board_view').first();
   if (!view.length) throw new Error('본문을 찾지 못함 (비공개 글일 수 있음)');
 
-  const title = view.find('.view_tit').first().text().trim();
+  // 분류(카테고리)는 제목 안의 <span class="category">에 들어 있음 (예: 맛집 게시판 "한식")
+  const tit = view.find('.view_tit').first().clone();
+  const catEl = tit.find('.category').first();
+  const category = catEl.text().trim();
+  const categoryColor = (catEl.attr('style') || '').match(/color:\s*(#[0-9a-fA-F]{3,6})/)?.[1] || '';
+  tit.find('.category').remove();
+  const title = tit.text().trim();
   const date = $('meta[property="article:published_time"]').attr('content') || '';
   const author = $('meta[property="og:article:author"]').attr('content') || '';
-  const category = view.find('.board_summary .category, .board_summary ._category').first().text().trim();
   const ogImage = $('meta[property="og:image"]').attr('content');
 
   const cache = new Map();
@@ -200,6 +206,7 @@ async function backupPost(board, idx, listThumb) {
     `board: ${yaml(String(board))}`,
     `boardName: ${yaml(BOARDS[board])}`,
     category ? `category: ${yaml(category)}` : null,
+    categoryColor ? `categoryColor: ${yaml(categoryColor)}` : null,
     author ? `author: ${yaml(author)}` : null,
     thumbnail ? `thumbnail: ${yaml(thumbnail)}` : null,
     files.length ? `attachments: ${JSON.stringify(files)}` : null,
@@ -207,7 +214,8 @@ async function backupPost(board, idx, listThumb) {
     `imwebUrl: ${yaml(url)}`,
     '---',
     '',
-    turndown.turndown(bodyHtml),
+    // Astro가 이미지를 찾을 수 있도록 상대 경로를 ./ 로 시작
+    turndown.turndown(bodyHtml).replace(/(!\[[^\]]*\]\()(?!https?:|\.\/|\/)/g, '$1./'),
     '',
   ].filter((l) => l !== null).join('\n');
 

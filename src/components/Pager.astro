@@ -1,0 +1,15 @@
+---
+// page: Astro paginate()가 만든 page 객체, base: 게시판 주소 (예: /event)
+const { page, base } = Astro.props;
+const href = (n) => (n === 1 ? base : `${base}/${n}`);
+const nums = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+---
+{page.lastPage > 1 && (
+  <nav class="pager" aria-label="페이지">
+    {page.currentPage > 1 ? <a href={href(page.currentPage - 1)} aria-label="이전">‹</a> : <span>‹</span>}
+    {nums.map((n) =>
+      n === page.currentPage ? <span class="current" aria-current="page">{n}</span> : <a href={href(n)}>{n}</a>
+    )}
+    {page.currentPage < page.lastPage ? <a href={href(page.currentPage + 1)} aria-label="다음">›</a> : <span>›</span>}
+  </nav>
+)}

@@ -1,0 +1,25 @@
+---
+// 게시판 목록: /event, /event/2, /CheongdoEats/3 ...
+import Base from '../../layouts/Base.astro';
+import BoardTitle from '../../components/BoardTitle.astro';
+import BoardList from '../../components/BoardList.astro';
+import { BOARDS } from '../../data/boards.js';
+import { getBoardPosts } from '../../lib/posts.js';
+
+export async function getStaticPaths({ paginate }) {
+  const paths = [];
+  for (const [board, config] of Object.entries(BOARDS)) {
+    const posts = await getBoardPosts(board);
+    paths.push(...paginate(posts, { params: { board }, props: { config }, pageSize: config.perPage }));
+  }
+  return paths;
+}
+
+const { page, config } = Astro.props;
+const base = `/${Astro.params.board}`;
+---
+<Base title={config.name}>
+  <BoardTitle config={config} />
+  <BoardList config={config} page={page} base={base} />
+  <div style="height: 96px"></div>
+</Base>

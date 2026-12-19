@@ -1,0 +1,46 @@
+---
+import PostCard from './PostCard.astro';
+import Pager from './Pager.astro';
+import { postUrl, fmtDate } from '../lib/posts.js';
+
+// config: boards.js의 게시판 설정, page: paginate() 결과, base: 게시판 주소
+const { config, page, base } = Astro.props;
+---
+<div class="container">
+  {config.bar && (
+    <div class="board-bar">
+      <span>{config.bar}<small>{page.total}</small></span>
+    </div>
+  )}
+
+  {config.layout === 'table' ? (
+    <table class="list">
+      <thead>
+        <tr>
+          <th class="no">No</th>
+          {config.showCategory && <th class="catcol">카테고리</th>}
+          <th>제목</th>
+          <th class="date">작성일</th>
+        </tr>
+      </thead>
+      <tbody>
+        {page.data.map((post, i) => (
+          <tr>
+            <td class="no">{page.total - page.start - i}</td>
+            {config.showCategory && (
+              <td class="catcol" style={`color:${post.data.categoryColor || '#46c46a'}`}>{post.data.category}</td>
+            )}
+            <td><a href={postUrl(post)}>{post.data.title}</a></td>
+            <td class="date">{fmtDate(post.data.date)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <div class="cards" style={`--cols: ${config.cols}`}>
+      {page.data.map((post) => <PostCard post={post} ratio={config.ratio} align={config.align} />)}
+    </div>
+  )}
+
+  <Pager page={page} base={base} />
+</div>

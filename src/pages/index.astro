@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { BOARDS } from '../data/boards.js';
+import { getBoardPosts } from '../lib/posts.js';
+import heroTitle from '../assets/site/hero-title.jpg';
+import sparkleL from '../assets/site/sparkle-left.jpg';
+import sparkleR from '../assets/site/sparkle-right.jpg';
+import welcome from '../assets/home/welcome.jpg';
+import eventsTitle from '../assets/titles/events-home.png';
+
+const gallery = Object.values(
+  import.meta.glob('../assets/home/gallery/*.jpg', { eager: true, import: 'default' }),
+);
+
+// 메인의 Cheongdo Events = 문화/행사 게시판 최신 12개 (아임웹과 동일)
+const ev = BOARDS.event;
+const events = await getBoardPosts('event');
+const latest = events.slice(0, ev.perPage);
+const lastPage = Math.ceil(events.length / ev.perPage);
+---
+<Base>
+  <section class="hero">
+    <Image class="sparkle l" src={sparkleL} alt="" width={320} aria-hidden="true" />
+    <Image class="sparkle r" src={sparkleR} alt="" width={320} aria-hidden="true" />
+    <div class="hero-inner">
+      <h1><Image src={heroTitle} alt="54 kilometers" width={640} loading="eager" /></h1>
+      <p>내가 걷는 길이 곧 지도가 되는 곳<br />머물고, 실험하며, 가능성을 창업으로 연결하는 여정</p>
+    </div>
+  </section>
+
+  <figure class="welcome container">
+    <Image src={welcome} alt="청도에서 수확한 채소를 들고 웃고 있는 참가자들" widths={[800, 1200, 1800]} sizes="(max-width: 1200px) 100vw, 1200px" loading="eager" />
+    <figcaption>Welcome to the 54 Kilometers!</figcaption>
+  </figure>
+
+  <section class="container home-events">
+    <Image class="home-title" src={eventsTitle} alt="Cheongdo Events" width={1000} />
+    <div class="cards" style={`--cols: ${ev.cols}`}>
+      {latest.map((post) => <PostCard post={post} ratio={ev.ratio} align="center" />)}
+    </div>
+    {lastPage > 1 && (
+      <nav class="pager" aria-label="행사 더 보기">
+        <span class="current">1</span>
+        {Array.from({ length: lastPage - 1 }, (_, i) => <a href={`/event/${i + 2}`}>{i + 2}</a>)}
+        <a href="/event/2" aria-label="다음">›</a>
+      </nav>
+    )}
+  </section>
+
+  <section class="container moments">
+    <h2>청도의 시간들</h2>
+    <div class="gallery">
+      {gallery.map((img) => <Image src={img} alt="" widths={[400, 800]} sizes="(max-width: 900px) 50vw, 400px" />)}
+    </div>
+  </section>
+
+  <section class="outro">
+    <p>좋은날 우리, 청도에서 만나요!</p>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; padding: 72px 16px 80px; text-align: center; }
+  .hero-inner { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+  .hero h1 :global(img) { width: min(560px, 92%); margin: 0 auto 36px; }
+  .hero p { font-size: clamp(19px, 2.4vw, 28px); font-weight: 600; line-height: 1.6; }
+  .hero :global(.sparkle) { position: absolute; top: 40px; width: 300px; mix-blend-mode: multiply; pointer-events: none; }
+  .hero :global(.sparkle.l) { left: 0; }
+  .hero :global(.sparkle.r) { right: 0; }
+
+  .welcome :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .welcome figcaption { text-align: center; font-size: 14px; padding: 14px 0; }
+
+  .home-events { padding-top: 64px; }
+  .home-events :global(.home-title) { width: min(780px, 90%); margin: 0 auto 56px; }
+
+  .moments { padding-top: 120px; }
+  .moments h2 { text-align: center; font-size: clamp(32px, 5vw, 56px); font-weight: 700; margin-bottom: 40px; letter-spacing: -0.02em; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gallery :global(img) { width: 100%; aspect-ratio: 9 / 14; object-fit: cover; }
+
+  .outro { padding: 96px 16px 80px; text-align: center; }
+  .outro p { font-size: clamp(30px, 5vw, 60px); font-weight: 700; letter-spacing: -0.02em; }
+
+  @media (max-width: 900px) {
+    .hero :global(.sparkle) { width: 130px; top: 12px; opacity: .7; }
+    .hero { padding: 48px 16px 56px; }
+    .gallery { gap: 4px; }
+    .moments { padding-top: 72px; }
+  }
+  @media (max-width: 520px) { .hero :global(.sparkle) { display: none; } }
+</style>

@@ -1,0 +1,15 @@
+---
+import { Image } from 'astro:assets';
+import { titleImage } from '../lib/posts.js';
+
+const { config } = Astro.props;
+const desk = titleImage(config.title);
+const mob = titleImage(config.titleMobile);
+---
+{desk && (
+  <div class="board-title">
+    <Image class={mob ? 'd' : undefined} src={desk} alt={config.name} width={1000} loading="eager" />
+    {mob && <Image class="m" src={mob} alt={config.name} width={600} loading="eager" />}
+  </div>
+)}
+{config.heading && <h2 class="board-heading">{config.heading}</h2>}

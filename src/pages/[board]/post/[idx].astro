@@ -1,0 +1,53 @@
+---
+// 글 보기: /event/post/176984446
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { BOARDS } from '../../../data/boards.js';
+import { getBoardPosts, postIdx, postUrl, fmtDate } from '../../../lib/posts.js';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const [board, config] of Object.entries(BOARDS)) {
+    const posts = await getBoardPosts(board);
+    posts.forEach((post, i) => {
+      paths.push({
+        params: { board, idx: postIdx(post) },
+        props: { post, config, newer: posts[i - 1], older: posts[i + 1], index: i, perPage: config.perPage },
+      });
+    });
+  }
+  return paths;
+}
+
+const { post, config, newer, older, index, perPage } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const pageNo = Math.floor(index / perPage) + 1;
+const listHref = `/${d.board}${pageNo > 1 ? '/' + pageNo : ''}`;
+const ogImage = d.thumbnail?.src;
+---
+<Base title={d.title} image={ogImage}>
+  <article class="post">
+    <header class="post-head">
+      <h1>
+        {d.category && <span class="cat" style={`color:${d.categoryColor || '#D189E2'}`}>{d.category}</span>}
+        {d.title}
+      </h1>
+      <p class="info">
+        <span>{config.name}</span>
+        <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+      </p>
+    </header>
+
+    <div class="post-body">
+      <Content />
+    </div>
+
+    <nav class="post-nav">
+      {newer && <a href={postUrl(newer)}><span>다음글</span><strong>{newer.data.title}</strong></a>}
+      {older && <a href={postUrl(older)}><span>이전글</span><strong>{older.data.title}</strong></a>}
+    </nav>
+    <p class="to-list"><a class="btn-line" href={listHref}>목록</a></p>
+  </article>
+  <div style="height: 96px"></div>
+</Base>
