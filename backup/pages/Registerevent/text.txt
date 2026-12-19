@@ -1,0 +1,235 @@
+알림
+ 뒤로
+ 알림 설정
+ 뒤로
+ 더보기 
+ 게시물 알림
+ 내 글 반응 내가 작성한 게시물이나 댓글에 다른 사람이 댓글이나 답글을 작성하면 알려줍니다.
+ 공지사항 사이트에서 보내는 중요한 공지를 실시간으로 알려줍니다.
+ Alarm
+ 마이페이지
+ 로그아웃
+ 로그인이 필요합니다.
+ 로그인
+ 0km→처음이에요
+ 청도를 소개해요
+ 54킬로미터 소개
+ 15km→참여할래요
+ 문화 / 행사
+ 교육 / 포럼
+ 행사 달력
+ 행사 등록 신청
+ 30km→알아볼래요
+ 청도 살이 뉴스
+ 청도 살이 꿀팁
+ 주민 추천 맛집
+ 청도 링크 모음
+ 청도 오픈채팅방
+ 54km→살아볼래요
+ 청도 일해보기
+ 청도 살아보기
+ 청도 체험후기
+ 청도 사람들
+ The 54 Km Shop
+ 닫기
+ .new_header_site .mobile_slide_menu_container.slide_open .mobile_slide_menu,
+ .new_header_site .mobile_slide_menu_container .mobile_slide_menu,
+ .admin.new_header_mode .mobile_slide_menu_container.slide_open .mobile_slide_menu,
+ .admin.new_header_mode .mobile_slide_menu_container .mobile_slide_menu {
+ background: #fff !important;
+ }
+ .new_header_site .mobile_slide_menu_container .mobile_slide_menu .viewport-nav.mobile li li ul,
+ .admin.new_header_mode .mobile_slide_menu_container .mobile_slide_menu .viewport-nav.mobile li li ul {
+ background: transparent;
+ }
+ .mobile_slide_menu_container .mobile_slide_menu .profile-area {
+ background: #2b2b2b;
+ margin-bottom:0 ;
+ }
+ .mobile_slide_menu_container .mobile_slide_menu .profile-area .member-info,
+ .mobile_slide_menu_container .mobile_slide_menu .profile-area .btn-group,
+ .mobile_slide_menu_container .mobile_slide_menu .profile-area .member-info.guest button {
+ color: #fff;
+ }
+ .mobile_slide_menu_container .mobile_slide_menu .profile-area .member-info.guest button {
+ border-color:rgb(255,255,255) ;border-color:rgba(255,255,255,0.2) ; }
+ .mobile_slide_menu_container .viewport-nav.mobile li li a.has_child.open > span,
+ .mobile_slide_menu_container .viewport-nav.mobile li li a.has_child.open:after,
+ .mobile_slide_menu_container .viewport-nav.mobile li li a span {
+ color: rgba(33, 33, 33, 0.89);
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li a {
+ color: rgba(33, 33, 33, 0.89);
+ letter-spacing: 0px;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li.use_sub_name:hover>a:not(.active)>.plain_name:before {
+ color: rgba(33, 33, 33, 0.89);
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li li.use_sub_name:hover>a:not(.active)>.plain_name {
+ color: transparent;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li li.use_sub_name:hover>a:not(.active)>.plain_name:before {
+ position: absolute;
+ color: rgba(33, 33, 33, 0.89);
+ left: auto;
+ right: auto;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li a.active-real {
+ background: #f5f5f5;
+ color: #111;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li a.active-real span,
+ .mobile_slide_menu_container .viewport-nav.mobile li a.has_child.open.active-real span {
+ color: #111;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li.depth-01 {
+ border-top: 1px solid #f3f3f3;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li.depth-01:last-child {
+ border-bottom: 1px solid #f3f3f3;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li.depth-01 ul{
+ display : none; }
+ .mobile_slide_menu_container .viewport-nav.mobile li.depth-01 > a {
+ font-size: 14px;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li li a {
+ font-size: 13px !important;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li li:last-child a,
+ .mobile_slide_menu_container .viewport-nav.mobile li li li:last-child a,
+ .mobile_slide_menu_container .viewport-nav.mobile li > ul.collapse,
+ .mobile_slide_menu_container .viewport-nav.mobile li li > ul.collapse,
+ .mobile_slide_menu_container .viewport-nav.mobile li > ul.collapsing[aria-expanded=false],
+ .mobile_slide_menu_container .viewport-nav.mobile li li > ul.collapsing[aria-expanded=false] {
+ margin-bottom : 0;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li > ul,
+ .mobile_slide_menu_container .viewport-nav.mobile li li > ul,
+ .mobile_slide_menu_container .viewport-nav.mobile li > ul.collapse.in,
+ .mobile_slide_menu_container .viewport-nav.mobile li li > ul.collapse.in,
+ .mobile_slide_menu_container .viewport-nav.mobile li > ul.collapsing[aria-expanded=true],
+ .mobile_slide_menu_container .viewport-nav.mobile li li > ul.collapsing[aria-expanded=true] {
+ margin-bottom: 14px;
+ }
+ .mobile_slide_menu_container .viewport-nav.mobile li li li:first-child a {
+ margin-top: 0;
+ }
+ .viewport-nav.mobile li a.has_child > .toggle-btn:after {
+ font-size: 13.3px;
+ }
+ .viewport-nav.mobile li li a.has_child > .toggle-btn:after {
+ font-size: 12.35px;
+ }
+ .navbar-nav .profile-more.open .dropdown-menu li > a {
+ background: transparent;
+ color: #212121;
+ padding: 8px 16px;
+ }
+ .im-globe .globe_icon {
+ display: inline-block;
+ }
+ .im-globe .globe_square,
+ .im-globe .globe_circle {
+ display: none !important;
+ }
+ .im-mobile-slide-footer {
+ background: #fff;
+ color: rgba(33, 33, 33, 0.89);
+ }
+ .im-mobile-slide-footer .btn {
+ color: rgba(33, 33, 33, 0.89);
+ }
+ 54 Kilometers 
+ 로그인회원가입장바구니0 
+ 0km→처음이에요
+ 15km→참여할래요
+ 30km→알아볼래요
+ 54km→살아볼래요
+ The 54 Km Shop
+ 0km→처음이에요
+ 청도를 소개해요
+ 54킬로미터 소개
+ 15km→참여할래요
+ 문화 / 행사
+ 교육 / 포럼
+ 행사 달력
+ 행사 등록 신청
+ 30km→알아볼래요
+ 청도 살이 뉴스
+ 청도 살이 꿀팁
+ 주민 추천 맛집
+ 청도 링크 모음
+ 청도 오픈채팅방
+ 54km→살아볼래요
+ 청도 일해보기
+ 청도 살아보기
+ 청도 체험후기
+ 청도 사람들
+ The 54 Km Shop
+ MENU
+ THE 54KM 
+ 로그인장바구니0 
+ 문화 / 행사 교육 / 포럼 행사 달력 행사 등록 신청 
+ 행사 등록 신청 
+ 행사 등록 신청
+ 새 스팸은 막고, 이미 쌓인 스팸은 한 번에 정리해 드려요
+ · 게시판 AI 스팸케어 알아보기 ›
+ 관리자님께만 보이는 안내
+ 5
+ 5월 24일 벼룩시장 
+ 관리자 
+ 2026-04-16 
+ 0
+ 4
+ 아티스트 마켓 운영 허가 신청합니다. 
+ 관리자 
+ 2026-04-16 
+ 0
+ 3
+ 플리마켓 운영 허가 신청합니다. 
+ 관리자 
+ 2026-04-16 
+ 0
+ 2
+ 4월 30일 광장에서 기타 공연 가능할까요? 
+ 관리자 
+ 2026-04-16 
+ 0
+ 1
+ 공연 신청합니다. 
+ 관리자 
+ 2026-04-16 
+ 0
+ 검색
+ The 54 Kilometers2025 고향올래 온스테이 사업 · 웰컴ON청도청도를 경험하고, 연결되고, 살아가는 사람들을 위한 온라인 플랫폼 사업 주관  청도군, 사단법인 경북시민재단플랫폼 기획/운영  청도지역관광협의체 
+ 이용약관개인정보처리방침 
+ 상호명: 청도지역관광협의체대표자: 배정란사업장주소: 경북 청도군 청도읍 고수동4길 8 (고수리) 1층 소매점2연락처: 050219330460사업자등록번호: 408-82-92689통신판매업신고번호: 제2026-경북청도-0039호대표자 이메일: dmocd2026@gmail.com호스팅 제공자: (주)아임웹 
+ /* pc 화면 */
+ @media (min-width: 768px) {
+ #kakao-talk-channel-chat-button {
+ position: fixed;
+ z-index: 999;
+ right: 32px;
+ bottom: 32px;
+ }
+ }
+ /* 모바일 화면 */
+ @media (max-width:767px) {
+ #kakao-talk-channel-chat-button {
+ position: fixed;
+ z-index: 999;
+ right: 16px;
+ bottom: 16px;
+ }
+ }
+ #kakao-talk-channel-chat-button.default > img {
+ border-radius: 64px;
+ box-shadow: 0px 8px 28px -6px rgba(24, 39, 75, 0.12), 0px 18px 88px -4px rgba(24, 39, 75, 0.14);
+ }
+ #kakao-talk-channel-chat-button:hover > img {
+ filter: brightness(0.96);
+ }
+ #kakao-talk-channel-chat-button:focus > img {
+ filter: brightness(0.92);
+ }
