@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Website</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#">My Website</a>
+    <nav>
+      <a href="#about">소개</a>
+      <a href="#projects">프로젝트</a>
+      <a href="#contact">연락처</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">안녕하세요 👋</p>
+      <h1>작은 아이디어를<br>멋진 결과물로 만듭니다.</h1>
+      <p class="lead">이곳은 제 개인 홈페이지입니다. 만들고 있는 것, 배우고 있는 것, 그리고 생각을 기록합니다.</p>
+      <a class="btn" href="#projects">프로젝트 보기</a>
+    </section>
+
+    <section id="about" class="section">
+      <h2>소개</h2>
+      <p>새로운 기술을 배우고 무언가를 만드는 것을 좋아합니다. 커피 한 잔과 함께하는 코딩, 산책, 그리고 좋은 책을 즐깁니다.</p>
+    </section>
+
+    <section id="projects" class="section">
+      <h2>프로젝트</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>프로젝트 하나</h3>
+          <p>일상을 조금 더 편하게 만들어 주는 작은 도구입니다.</p>
+        </article>
+        <article class="card">
+          <h3>프로젝트 둘</h3>
+          <p>데이터를 보기 좋게 정리해 주는 대시보드 실험입니다.</p>
+        </article>
+        <article class="card">
+          <h3>프로젝트 셋</h3>
+          <p>주말마다 조금씩 키워 가는 사이드 프로젝트입니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <h2>연락처</h2>
+      <p>함께 이야기 나누고 싶다면 언제든 GitHub에서 찾아 주세요.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> My Website</p>
+  </footer>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
