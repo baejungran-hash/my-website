@@ -54,3 +54,11 @@ npm install
 npm run dev      # http://localhost:4321 에서 미리보기
 npm run build    # dist/ 에 배포용 파일 생성
 ```
+
+## 배포
+
+main에 올리면 두 곳에 자동으로 배포돼요.
+
+- **Vercel**: 프로젝트 `my-website` (Astro 기본 설정). 나중에 the54km.com 도메인을 여기에 연결해요.
+- **GitHub Pages (테스트용)**: https://baejungran-hash.github.io/my-website/  
+  `.github/workflows/pages.yml`이 `BASE_PATH=/my-website`로 빌드해요.
