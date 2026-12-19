@@ -170,6 +170,16 @@ drop policy if exists "운영진 삭제" on public.posts;
 create policy "운영진 삭제" on public.posts for delete using (public.is_staff());
 
 -- =========================================================
+-- API 접근 권한 (행 단위 제한은 위의 RLS 정책이 해요)
+-- =========================================================
+grant usage on schema public to anon, authenticated;
+grant select on public.posts to anon, authenticated;
+grant insert, update, delete on public.posts to authenticated;
+grant usage, select on sequence public.posts_id_seq, public.post_idx_seq to authenticated;
+grant select, update on public.profiles to authenticated;
+grant execute on function public.is_admin(), public.is_staff() to anon, authenticated;
+
+-- =========================================================
 -- 3. 게시글 이미지 저장소 (Storage: post-images)
 -- =========================================================
 insert into storage.buckets (id, name, public)
@@ -192,3 +202,20 @@ create policy "post-images 운영진 삭제" on storage.objects for delete
 -- 4. 첫 관리자 지정 (사이트에서 가입한 뒤, 이메일을 바꿔서 한 줄만 실행)
 -- =========================================================
 -- update public.profiles set role = 'admin' where email = '관리자이메일@example.com';
+
+-- =========================================================
+-- 5. 글이 바뀌면 사이트 다시 빌드 (Vercel Deploy Hook)
+--    Vercel > Settings > Git > Deploy Hooks 에서 만든 주소를 넣어 실행하세요.
+--    주소는 비밀이라 저장소에는 넣지 않아요. (이미 설정됨: 2026-12-19)
+-- =========================================================
+-- create extension if not exists pg_net with schema extensions;
+-- create or replace function public.request_site_rebuild() returns trigger
+-- language plpgsql security definer set search_path = public, extensions as $$
+-- begin
+--   perform net.http_post(url := '여기에 Deploy Hook 주소');
+--   return null;
+-- end $$;
+-- revoke all on function public.request_site_rebuild() from public, anon, authenticated;
+-- drop trigger if exists posts_rebuild on public.posts;
+-- create trigger posts_rebuild after insert or update or delete on public.posts
+--   for each statement execute function public.request_site_rebuild();
